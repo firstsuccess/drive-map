@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Version>1.3.2</Version>
+    <AssemblyName>MonjaDriveMapper</AssemblyName>
+    <StartupObject>Monja.Program</StartupObject>
+    <ApplicationIcon>Assets/monja.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Languages/*.txt" />
+    <Resource Include="Assets/monja.png" />
+    <Resource Include="Assets/monja.ico" />
+    <InternalsVisibleTo Include="MonjaDriveMapper.Tests" />
+    <Using Include="System" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+</Project>
