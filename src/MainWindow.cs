@@ -720,7 +720,7 @@ internal sealed class MainWindow : Window
     private UIElement AboutPanel()
     {
         var panel = new StackPanel { Margin = new Thickness(20) };
-        panel.Children.Add(new TextBlock { Text = Title + " 1.3.2", FontSize = 24 });
+        panel.Children.Add(new TextBlock { Text = Title + " 1.3.3", FontSize = 24 });
         panel.Children.Add(new TextBlock { Text = "Monja Drive Mapper - First Success G.K.", Margin = new Thickness(0, 8, 0, 0) });
         panel.Children.Add(new TextBlock { Text = "Monja Drive Mapper ソースレポジトリ", Margin = new Thickness(0, 8, 0, 0) });
         panel.Children.Add(new TextBlock

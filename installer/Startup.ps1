@@ -9,8 +9,12 @@ $ErrorActionPreference = 'Stop'
 $marker = Join-Path $DataDirectory 'startup-install-state.json'
 $name = 'MonjaDriveMapper'
 if ($Action -eq 'capture') {
-    if (Test-Path -LiteralPath $marker) { exit 0 }
     $value = (Get-ItemProperty -LiteralPath $RegistryPath -Name $name -ErrorAction SilentlyContinue).$name
+    if (Test-Path -LiteralPath $marker) {
+        $previous = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
+        if ($previous.Enabled -isnot [bool]) { throw 'Invalid startup state.' }
+        if ($null -eq $value) { exit 0 }
+    }
     $enabled = if ($null -ne $value) { $true }
         elseif ($ExistingInstall -eq 'true' -or (Test-Path -LiteralPath (Join-Path $DataDirectory 'settings.json'))) { $false }
         else { $true }

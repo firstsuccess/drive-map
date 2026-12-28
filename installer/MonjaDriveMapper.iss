@@ -1,5 +1,5 @@
 #ifndef PublishDir
-  #define PublishDir "..\dist\MonjaDriveMapper-1.3.2-x64"
+  #define PublishDir "..\dist\MonjaDriveMapper-1.3.3-x64"
 #endif
 #ifndef WinFspMsi
   #define WinFspMsi "..\.tools\winfsp\winfsp.msi"
@@ -7,14 +7,14 @@
 [Setup]
 AppId={{4C0A00D2-D938-46B2-B49A-B60BDD7ED815}
 AppName=Monja Drive Mapper
-AppVersion=1.3.2
+AppVersion=1.3.3
 UninstallDisplayName=Monja Drive Mapper
 AppPublisher=Monja Drive Mapper contributors
 DefaultDirName={autopf}\Monja Drive Mapper
 DefaultGroupName=Monja Drive Mapper
 DisableDirPage=no
 OutputDir=..\dist
-OutputBaseFilename=MonjaDriveMapper-Setup-1.3.2-x64
+OutputBaseFilename=MonjaDriveMapper-Setup-1.3.3-x64
 UninstallDisplayIcon={app}\MonjaDriveMapper.exe
 SetupIconFile=..\src\Assets\monja.ico
 ArchitecturesAllowed=x64os

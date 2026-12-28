@@ -18,7 +18,7 @@ try {
     }
     $dist = Join-Path $repo 'dist'
     $build = Join-Path $repo '.tools/publish'
-    $name = 'MonjaDriveMapper-1.3.2-x64'
+    $name = 'MonjaDriveMapper-1.3.3-x64'
     $WinFspDirectory = (Resolve-Path $WinFspDirectory).Path
     $msi = Join-Path $WinFspDirectory 'winfsp.msi'
     $expectedHash = '36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19'
@@ -58,6 +58,6 @@ try {
     if (Test-Path $zip) { Remove-Item -LiteralPath $zip }
     & tar.exe -a -cf $zip -C $dist $name
     if ($LASTEXITCODE) { throw 'ZIP creation failed.' }
-    Get-FileHash (Join-Path $dist 'MonjaDriveMapper-Setup-1.3.2-x64.exe'),$zip
+    Get-FileHash (Join-Path $dist 'MonjaDriveMapper-Setup-1.3.3-x64.exe'),$zip
 }
 finally { Pop-Location }
