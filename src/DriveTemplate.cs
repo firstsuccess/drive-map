@@ -14,6 +14,7 @@ internal sealed record SharedDrive
     public string LibraryId { get; init; } = "";
     public string SharedDriveId { get; init; } = "";
     public string Folder { get; init; } = "";
+    public string EncodingMode { get; init; } = OneDriveEncoding.Legacy;
     public bool Local { get; init; }
     public string Letter { get; init; } = "";
     public string Label { get; init; } = "";
@@ -50,6 +51,7 @@ internal sealed record SharedDrive
             LibraryId = account?.Type == "onedrive" ? SafeId(Option("drive_id")) : drive.SharedLibraryId,
             SharedDriveId = account?.Type == "drive" ? SafeId(Option("team_drive")) : drive.SharedDriveId,
             Folder = drive.Folder,
+            EncodingMode = drive.EncodingMode,
             Local = drive.Local,
             Letter = drive.Letter,
             Label = drive.Label,
@@ -80,6 +82,7 @@ internal sealed record SharedDrive
         SharedLibraryId = LibraryId,
         SharedDriveId = SharedDriveId,
         Folder = Folder,
+        EncodingMode = EncodingMode,
         Local = Local,
         Letter = Letter,
         Label = Label,
@@ -107,6 +110,8 @@ internal sealed record SharedDrive
         uri.Host.EndsWith(".sharepoint.com", StringComparison.OrdinalIgnoreCase);
 
     internal bool Valid() =>
+        (EncodingMode == OneDriveEncoding.Legacy ||
+            EncodingMode == OneDriveEncoding.Enhanced && !Local && Backend == "onedrive") &&
         SourceId != Guid.Empty && Letter is { Length: 1 } && Letter[0] is >= 'D' and <= 'Z' &&
         Label is { Length: <= 32 } && !Label.Any(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c)) &&
         Folder is { Length: <= 2048 } && !Folder.Any(char.IsControl) &&

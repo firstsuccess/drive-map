@@ -84,15 +84,19 @@ internal sealed class Form
         fields.Panel.Children.Add(button);
     }
 
-    internal void Save(Action action)
+    internal void Save(Action action) => SaveAsync(() => { action(); return Task.CompletedTask; });
+
+    internal void SaveAsync(Func<Task> action)
     {
         var save = MakeButton("Save");
         save.IsDefault = true;
-        save.Click += (_, _) =>
+        save.Click += async (_, _) =>
         {
-            try { action(); window.DialogResult = true; }
+            window.IsEnabled = false;
+            try { await action(); window.DialogResult = true; }
             catch (Exception e) { MessageBox.Show(window, Texts.Get(e is UserError ue ? ue.Message : "Failed"),
                 window.Title, MessageBoxButton.OK, MessageBoxImage.Warning); }
+            finally { window.IsEnabled = true; }
         };
         var cancel = MakeButton("Cancel");
         cancel.IsCancel = true;

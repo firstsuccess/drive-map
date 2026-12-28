@@ -1,5 +1,5 @@
 #ifndef PublishDir
-  #define PublishDir "..\dist\MonjaDriveMapper-1.3.3-x64"
+  #define PublishDir "..\dist\MonjaDriveMapper-1.3.6-x64"
 #endif
 #ifndef WinFspMsi
   #define WinFspMsi "..\.tools\winfsp\winfsp.msi"
@@ -7,14 +7,14 @@
 [Setup]
 AppId={{4C0A00D2-D938-46B2-B49A-B60BDD7ED815}
 AppName=Monja Drive Mapper
-AppVersion=1.3.3
+AppVersion=1.3.6
 UninstallDisplayName=Monja Drive Mapper
 AppPublisher=Monja Drive Mapper contributors
 DefaultDirName={autopf}\Monja Drive Mapper
 DefaultGroupName=Monja Drive Mapper
 DisableDirPage=no
 OutputDir=..\dist
-OutputBaseFilename=MonjaDriveMapper-Setup-1.3.3-x64
+OutputBaseFilename=MonjaDriveMapper-Setup-1.3.6-x64
 UninstallDisplayIcon={app}\MonjaDriveMapper.exe
 SetupIconFile=..\src\Assets\monja.ico
 ArchitecturesAllowed=x64os
@@ -51,9 +51,9 @@ chinesesimp.StopError=无法停止已安装的 Monja Drive Mapper 进程。
 english.StartupStateError=Could not preserve the Windows sign-in startup setting. Setup cannot continue.
 japanese.StartupStateError=Windows ログオン時の自動起動設定を引き継げませんでした。セットアップを続行できません。
 chinesesimp.StartupStateError=无法保留 Windows 登录时启动设置，安装程序无法继续。
-english.CloseMonja=Setup will force-close Monja and its rclone processes, uninstall the existing Monja and WinFsp, and install the bundled versions. Open writes and applications using WinFsp may be interrupted. Continue?
-japanese.CloseMonja=Monja とその rclone を強制終了し、既存の Monja と WinFsp を削除して同梱版をインストールします。ファイルの書き込みや WinFsp を使用する他のアプリに影響することがあります。続行しますか？
-chinesesimp.CloseMonja=安装程序将强制关闭 Monja 及其 rclone，卸载现有 Monja 和 WinFsp，并安装内置版本。写入操作和使用 WinFsp 的其他应用可能中断。是否继续？
+english.CloseMonja=Disconnect drives normally after uploads finish and exit Monja before upgrading. Setup reinstalls Monja and WinFsp. Continue?
+japanese.CloseMonja=アップロード完了後にドライブを正常切断し、Monja を終了してください。セットアップは Monja と WinFsp を再インストールします。
+chinesesimp.CloseMonja=请等待上传完成，正常断开驱动器并退出 Monja。安装程序将重新安装 Monja 和 WinFsp。
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
@@ -187,7 +187,10 @@ begin
   if ((Running <> 0) and (Running <> 2)) or ((TargetRunning <> 0) and (TargetRunning <> 2)) then begin
     Result := CustomMessage('StopError'); Exit;
   end;
-  if (HasMonja or HasWinFsp or (TargetRunning = 2)) and not WizardSilent then
+  if (Running = 2) or (TargetRunning = 2) then begin
+    Result := CustomMessage('CloseMonja'); Exit;
+  end;
+  if (HasMonja or HasWinFsp) and not WizardSilent then
     if SuppressibleMsgBox(CustomMessage('CloseMonja'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then begin
       Result := CustomMessage('CloseMonja'); Exit;
     end;
@@ -200,10 +203,10 @@ begin
     end;
     StartupCaptured := True;
   end;
-  if HasMonja and (MonjaProcesses(OldDirectory, True) <> 0) then begin
+  if HasMonja and (MonjaProcesses(OldDirectory, False) <> 0) then begin
     Result := CustomMessage('StopError'); Exit;
   end;
-  if MonjaProcesses(ExpandConstant('{app}'), True) <> 0 then begin
+  if MonjaProcesses(ExpandConstant('{app}'), False) <> 0 then begin
     Result := CustomMessage('StopError'); Exit;
   end;
   if HasMonja then begin
@@ -279,7 +282,7 @@ begin
   end;
   if CurStep <> ssInstall then Exit;
   Directory := ExpandConstant('{app}');
-  if (MonjaProcesses(Directory, True) <> 0) or (MonjaProcesses(Directory, False) <> 0) then
+  if MonjaProcesses(Directory, False) <> 0 then
     RaiseException(CustomMessage('StopError'));
 end;
 

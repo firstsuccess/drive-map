@@ -122,6 +122,16 @@ internal static class Texts
     }
 }
 
+internal static class OneDriveEncoding
+{
+    internal const string Legacy = "Legacy";
+    internal const string Enhanced = "Enhanced";
+    internal const string EnhancedOptions =
+        "Slash,Del,Ctl,LeftSpace,LeftTilde,RightSpace,RightPeriod,InvalidUtf8,Dot";
+
+    internal static bool IsKnown(string? mode) => mode is Legacy or Enhanced;
+}
+
 internal sealed record Drive
 {
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -133,6 +143,7 @@ internal sealed record Drive
     public string SharedLibraryId { get; init; } = "";
     public string SharedDriveId { get; init; } = "";
     public string Account { get; init; } = "";
+    public string EncodingMode { get; init; } = OneDriveEncoding.Legacy;
     public string Folder { get; init; } = "";
     public bool Local { get; init; }
     public string Letter { get; init; } = "Z";
@@ -156,6 +167,10 @@ internal sealed record Drive
     internal string Remote => Local ? Folder.Replace('\\', '/') : Account + ":" + Folder;
     internal string MountPoint => Letter + ":";
     internal string Cache => Path.Combine(CacheRoot, Id.ToString("N"));
+    // The mount uses Cache until Enhanced is enabled and validated for its target.
+    internal string CacheForEncoding => EncodingMode == OneDriveEncoding.Enhanced
+        ? Path.Combine(CacheRoot, Id.ToString("N") + "-onedrive-enhanced-v1")
+        : Cache;
 }
 
 internal sealed record Options
@@ -310,7 +325,9 @@ internal static class Rclone
         var start = new ProcessStartInfo(Exe)
         {
             UseShellExecute = false, CreateNoWindow = !console,
-            RedirectStandardError = !console, RedirectStandardOutput = !console
+            RedirectStandardError = !console, RedirectStandardOutput = !console,
+            StandardOutputEncoding = console ? null : Encoding.UTF8,
+            StandardErrorEncoding = console ? null : Encoding.UTF8
         };
         foreach (string key in start.Environment.Keys.Where(k =>
                      k.StartsWith("RCLONE_", StringComparison.OrdinalIgnoreCase)).ToArray())

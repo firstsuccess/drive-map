@@ -346,7 +346,8 @@ internal sealed class MainWindow : Window
         var drive = existing ?? new Drive();
         var form = new Form(this, duplicate ? "Duplicate" : existing is null ? "Add" : "Edit");
         bool fixedCache = !duplicate && existing is not null &&
-            (File.Exists(Mount.CacheBinding(existing)) || Directory.Exists(existing.Cache));
+            (File.Exists(Mount.CacheBinding(existing)) || Directory.Exists(existing.Cache) ||
+                Directory.Exists(existing.CacheForEncoding));
         var local = form.Check("LocalFolder", drive.Local);
         using var remoteConfig = drive.SharedSourceId is not null && !drive.Local && accounts.Count > 0
             ? await Rclone.ReadRemoteConfig() : null;
@@ -385,6 +386,17 @@ internal sealed class MainWindow : Window
         var auto = form.Check("Auto", drive.Auto && !duplicate);
         var readOnly = form.Check("ReadOnly", drive.ReadOnly);
         var network = form.Check("Network", drive.Network);
+        var enhancedEncoding = form.Check("EnhancedEncoding", drive.EncodingMode == OneDriveEncoding.Enhanced);
+        void UpdateEncodingVisibility()
+        {
+            enhancedEncoding.Visibility = local.IsChecked != true &&
+                account.SelectedItem is AccountChoice { Profile.Type: "onedrive" }
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+        local.Checked += (_, _) => UpdateEncodingVisibility();
+        local.Unchecked += (_, _) => UpdateEncodingVisibility();
+        account.SelectionChanged += (_, _) => UpdateEncodingVisibility();
+        UpdateEncodingVisibility();
         var cache = form.Text("CacheDirectory", drive.CacheRoot, !fixedCache);
         var mode = form.Choice("CacheMode", ["full", "writes", "minimal", "off"], drive.Mode, !fixedCache);
         var max = form.Text("MaxSize", drive.Max);
@@ -397,7 +409,7 @@ internal sealed class MainWindow : Window
         var uploads = form.Text("UploadCount", drive.Uploads.ToString());
         var streams = form.Text("Streams", drive.Streams.ToString());
         var bw = form.Text("Bandwidth", drive.Bandwidth);
-        form.Save(() =>
+        form.SaveAsync(async () =>
         {
             bool isLocal = local.IsChecked == true;
             string name = label.Text.Trim();
@@ -411,6 +423,8 @@ internal sealed class MainWindow : Window
             var updated = drive with
             {
                 Id = duplicate ? Guid.NewGuid() : drive.Id,
+                EncodingMode = enhancedEncoding.Visibility == Visibility.Visible && enhancedEncoding.IsChecked == true
+                        ? OneDriveEncoding.Enhanced : OneDriveEncoding.Legacy,
                 SharedSourceId = duplicate ? null : drive.SharedSourceId,
                 Local = isLocal, Account = isLocal ? "" : ((AccountChoice)account.SelectedItem).Profile.Id,
                 Folder = path, Letter = selectedLetter, Label = name, Auto = auto.IsChecked == true,
@@ -420,6 +434,20 @@ internal sealed class MainWindow : Window
                 Delay = delay.Text.Trim(), Ahead = ahead.Text.Trim(), Poll = poll.Text.Trim(),
                 Uploads = up, Streams = down, Bandwidth = bw.Text.Trim()
             };
+            bool switching = existing is not null && !duplicate && updated.EncodingMode != existing.EncodingMode;
+            if (switching)
+            {
+                if (!Confirm("EncodingSwitchConfirm")) return;
+                if (mounts.TryGetValue(drive.Id, out var active))
+                {
+                    await active.Disconnect(false);
+                    mounts.Remove(drive.Id);
+                }
+                new Mount(existing!, log).VerifyCacheIdle();
+                new Mount(updated, log).VerifyCacheIdle();
+            }
+            if (updated.EncodingMode == OneDriveEncoding.Enhanced && (switching || existing is null || duplicate))
+                await new Mount(updated, log).VerifyEnhancedTarget();
             var list = options.Drives;
             int index = original is null || duplicate ? -1 : list.IndexOf(original);
             if (index < 0) list.Add(updated); else list[index] = updated;

@@ -25,7 +25,7 @@ internal sealed class Mount(Drive drive, AppLog log, string? displayName = null)
     private Process? process;
     private int port;
     private bool mounted;
-    private string Marker => Path.Combine(drive.Cache, "owner.json");
+    private string Marker => Path.Combine(drive.CacheForEncoding, "owner.json");
     internal bool Alive => process is { HasExited: false };
     internal bool Mounted => Alive && mounted;
     internal string ActiveLetter => drive.Letter;
@@ -57,14 +57,19 @@ internal sealed class Mount(Drive drive, AppLog log, string? displayName = null)
         if (!File.Exists(Rclone.Exe)) throw new UserError("MissingRclone");
         if (Rclone.WinFsp() is null) throw new UserError("MissingWinFsp");
         if (Occupied(drive.Letter)) throw new UserError("Occupied");
-        Directory.CreateDirectory(drive.Cache);
+        if (!OneDriveEncoding.IsKnown(drive.EncodingMode)) throw new UserError("EnhancedEncodingUnsafe");
         CheckCacheOwner();
+        string mountRemote = drive.EncodingMode == OneDriveEncoding.Enhanced
+            ? await VerifyEnhancedTarget(bind: true) : drive.Remote;
+        Directory.CreateDirectory(drive.CacheForEncoding);
         var flags = new List<string>
         {
-            "rcd", "--rc-addr", "127.0.0.1:0", "--cache-dir", drive.Cache,
+            "rcd", "--rc-addr", "127.0.0.1:0", "--cache-dir", drive.CacheForEncoding,
             "--transfers", drive.Uploads.ToString(), "--bwlimit", drive.Bandwidth,
             "--log-level", level == "DEBUG" ? "DEBUG" : "INFO"
         };
+        if (drive.EncodingMode == OneDriveEncoding.Enhanced)
+            flags.AddRange(["--onedrive-encoding", OneDriveEncoding.EnhancedOptions]);
         var start = await Rclone.Configured(false, [.. flags]);
         start.Environment["RCLONE_RC_USER"] = "monja";
         start.Environment["RCLONE_RC_PASS"] = secret;
@@ -88,7 +93,7 @@ internal sealed class Mount(Drive drive, AppLog log, string? displayName = null)
             }
             var parameters = new Dictionary<string, object>
             {
-                ["fs"] = drive.Remote, ["mountPoint"] = drive.MountPoint,
+                ["fs"] = mountRemote, ["mountPoint"] = drive.MountPoint,
                 ["mountType"] = "cmount",
                 ["volname"] = drive.Network ? $@"\\monja-{drive.Id:N}"[..16] + @"\" + volume : volume,
                 ["network_mode"] = drive.Network, ["read_only"] = drive.ReadOnly,
@@ -133,6 +138,108 @@ internal sealed class Mount(Drive drive, AppLog log, string? displayName = null)
     }
 
     internal static string CacheBinding(Drive drive) => Path.Combine(Data.Root, drive.Id.ToString("N") + ".cache-bound");
+
+    internal void VerifyCacheIdle()
+    {
+        CheckCacheOwner();
+        string metadata = Path.Combine(drive.CacheForEncoding, "vfsMeta");
+        if (!Directory.Exists(metadata)) return;
+        foreach (string file in Directory.EnumerateFiles(metadata, "*", SearchOption.AllDirectories))
+        {
+            using var entry = JsonDocument.Parse(File.ReadAllText(file));
+            if (!entry.RootElement.TryGetProperty("Dirty", out var dirty) || dirty.ValueKind != JsonValueKind.False)
+                throw new UserError("Pending");
+        }
+    }
+
+    internal async Task<string> VerifyEnhancedTarget(bool bind = false)
+    {
+        if (drive.Local || !Rclone.ValidName(drive.Account)) throw new UserError("EncodingBackend");
+        using var config = await Rclone.ReadRemoteConfig();
+        if (!config.RootElement.TryGetProperty(drive.Account, out var remote) ||
+            !remote.TryGetProperty("type", out var type) || type.GetString() != "onedrive" ||
+            !remote.TryGetProperty("drive_id", out var library) || string.IsNullOrEmpty(library.GetString()))
+            throw new UserError("EncodingBackend");
+        if (remote.TryGetProperty("encoding", out var encoding) &&
+            (encoding.ValueKind != JsonValueKind.String || !string.IsNullOrEmpty(encoding.GetString())))
+            throw new UserError("EncodingCustom");
+
+        async Task<EncodingEntry[]> List(string path, bool enhanced)
+        {
+            string[] flags = enhanced ? ["--onedrive-encoding", OneDriveEncoding.EnhancedOptions] : [];
+            try
+            {
+                string json = await Rclone.Capture(await Rclone.Configured(false,
+                    ["lsjson", "--onedrive-expose-onenote-files", ..flags, "--", path]));
+                return JsonSerializer.Deserialize<EncodingEntry[]>(json) ?? throw new JsonException();
+            }
+            catch (Exception error) when (error is UserError or JsonException)
+            {
+                throw new UserError(enhanced ? "EncodingEnhancedList" : "EncodingLegacyList");
+            }
+        }
+
+        string legacyPath = drive.Account + ":";
+        string enhancedPath = legacyPath;
+        string target = remote.TryGetProperty("root_folder_id", out var root) ? root.GetString() ?? "" : "";
+        foreach (string part in drive.Folder.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (part is "." or "..") throw new UserError("EncodingPath");
+            var legacy = await List(legacyPath, false);
+            var siblings = await List(enhancedPath, true);
+            var named = legacy.Concat(siblings).Where(item => item.IsDir &&
+                string.Equals(item.Name, part, StringComparison.OrdinalIgnoreCase))
+                .Select(item => item.ID).Distinct(StringComparer.Ordinal).ToArray();
+            if (named.Length != 1 || string.IsNullOrEmpty(named[0])) throw new UserError("EncodingPath");
+            target = named[0]!;
+            var oldMatches = legacy.Where(item => item.IsDir && item.ID == target).ToArray();
+            var matches = siblings.Where(item => item.IsDir && item.ID == target).ToArray();
+            if (oldMatches.Length != 1 || matches.Length != 1 || !SafeName(matches[0].Name) ||
+                legacy.Count(item => SameName(item.Name, oldMatches[0].Name)) != 1 ||
+                siblings.Count(item => SameName(item.Name, matches[0].Name)) != 1)
+                throw new UserError("EncodingPath");
+            legacyPath += (legacyPath.EndsWith(':') ? "" : "/") + oldMatches[0].Name;
+            enhancedPath += (enhancedPath.EndsWith(':') ? "" : "/") + matches[0].Name;
+        }
+
+        var before = await List(legacyPath, false);
+        var after = await List(enhancedPath, true);
+        if (!EncodingListingsMatch(before, after))
+            throw new UserError(after.Any(item => !SafeName(item.Name)) ||
+                after.Select(item => item.Name.Normalize()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != after.Length
+                ? "EncodingCollision" : "EncodingIdentity");
+
+        string binding = Path.Combine(drive.CacheForEncoding, "enhanced-target.json");
+        string identity = JsonSerializer.Serialize(new[] { library.GetString(), target });
+        if (File.Exists(binding))
+        {
+            if (File.ReadAllText(binding) != identity) throw new UserError("EncodingCacheTarget");
+        }
+        else if (Directory.Exists(drive.CacheForEncoding)) throw new UserError("EncodingCacheTarget");
+        else if (bind)
+        {
+            Directory.CreateDirectory(drive.CacheForEncoding);
+            Data.Write(binding, Encoding.UTF8.GetBytes(identity));
+        }
+        return enhancedPath;
+    }
+
+    internal sealed record EncodingEntry(string Name, string? ID, bool IsDir);
+
+    private static bool SameName(string a, string b) =>
+        string.Equals(a.Normalize(), b.Normalize(), StringComparison.OrdinalIgnoreCase);
+
+    private static bool SafeName(string name) =>
+        !string.IsNullOrEmpty(name) && !name.EndsWith('.') && !name.EndsWith(' ') &&
+        !name.Any(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c) || c is >= '\uF000' and <= '\uF0FF');
+
+    internal static bool EncodingListingsMatch(EncodingEntry[] before, EncodingEntry[] after) =>
+        before.Length == after.Length &&
+        before.All(item => !string.IsNullOrEmpty(item.ID)) &&
+        before.Select(item => (item.ID, item.IsDir)).Distinct().Count() == before.Length &&
+        before.Select(item => (item.ID, item.IsDir)).ToHashSet().SetEquals(after.Select(item => (item.ID, item.IsDir))) &&
+        after.All(item => SafeName(item.Name)) &&
+        after.Select(item => item.Name.Normalize()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == after.Length;
 
     private void OnLog(string? line)
     {

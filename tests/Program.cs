@@ -7,6 +7,55 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Monja;
 
+if (args is ["--verify-encoding-readonly", string profilePath])
+{
+    Data.Root = profilePath;
+    foreach (var profile in (await Rclone.Remotes()).Values.Where(profile => profile.Type == "onedrive"))
+    {
+        var drive = new Drive { Account = profile.Id, ReadOnly = true, EncodingMode = OneDriveEncoding.Enhanced };
+        var verificationLog = new AppLog(new Options { LogEnabled = false });
+        await new Mount(drive, verificationLog).VerifyEnhancedTarget();
+        Console.WriteLine($"PASS {profile.Service} root");
+        using var children = JsonDocument.Parse(await Rclone.Capture(await Rclone.Configured(false,
+            "lsjson", "--dirs-only", "--onedrive-encoding", OneDriveEncoding.EnhancedOptions, "--", drive.Remote)));
+        var sample = children.RootElement.EnumerateArray().Select(item => item.GetProperty("Name").GetString()!)
+            .FirstOrDefault(name => name.StartsWith('＊')) ??
+            children.RootElement.EnumerateArray().Select(item => item.GetProperty("Name").GetString()!)
+                .FirstOrDefault(name => name.Any(c => c > 127));
+        if (sample is not null)
+        {
+            await new Mount(drive with { Folder = sample }, verificationLog).VerifyEnhancedTarget();
+            Console.WriteLine($"PASS {profile.Service} Unicode subfolder");
+        }
+    }
+    return;
+}
+
+if (args is ["--encoding"])
+{
+    var legacy = JsonSerializer.Deserialize<Drive>("{}")!;
+    Require(legacy.EncodingMode == OneDriveEncoding.Legacy, "Missing drive mode defaults to Legacy");
+    Require(legacy.CacheForEncoding == legacy.Cache, "Legacy cache path");
+    var enhanced = legacy with { EncodingMode = OneDriveEncoding.Enhanced, SharedBackend = "onedrive" };
+    var saved = JsonSerializer.Deserialize<Drive>(JsonSerializer.Serialize(enhanced))!;
+    Require(saved.EncodingMode == OneDriveEncoding.Enhanced, "Saved drive retains Enhanced");
+    Require(saved.CacheForEncoding != legacy.Cache && saved.Cache == legacy.Cache, "Separate future cache without changing active cache");
+    var template = SharedDrive.From(enhanced, null, default);
+    var imported = JsonSerializer.Deserialize<SharedDrive>(JsonSerializer.Serialize(template))!.ToDrive();
+    Require(imported.EncodingMode == OneDriveEncoding.Enhanced, "Template retains Enhanced");
+    Require(JsonSerializer.Deserialize<SharedDrive>("{}")!.ToDrive().EncodingMode == OneDriveEncoding.Legacy,
+        "Older template defaults to Legacy");
+    Mount.EncodingEntry[] before = [new("*AI", "folder-id", true), new("data.txt", "file-id", false)];
+    Require(Mount.EncodingListingsMatch(before, [new("＊AI", "folder-id", true), before[1]]),
+        "Fullwidth spelling can change while the existing IDs stay the same");
+    Require(!Mount.EncodingListingsMatch(before, [new("＊AI", "other-id", true), before[1]]),
+        "An item resolving to another ID blocks Enhanced");
+    Require(!Mount.EncodingListingsMatch(before, [new("DATA.TXT", "folder-id", true), before[1]]),
+        "A case-insensitive name collision blocks Enhanced");
+    Console.WriteLine("PASS encoding settings and cache compatibility");
+    return;
+}
+
 if (args is ["--languages"])
 {
     Require(Texts.Languages.Length == 15 && Texts.LanguageNames.Length == 15, "Language catalog");
