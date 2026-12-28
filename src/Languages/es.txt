@@ -152,3 +152,8 @@ Save=Ahorrar
 Cancel=Cancelar
 DownloadRclone=Descargas oficiales de rclone
 DownloadWinFsp=Descargas oficiales de WinFsp
+
+CacheNoticeTitle=Aviso importante
+CacheNoticeText=Guardar un archivo puede haber terminado mientras su carga (escritura de retorno) a la nube sigue pendiente. Haga copias de seguridad independientes de los datos importantes ante pérdidas, daños o sobrescrituras involuntarias. Antes de completar la carga, la corrupción o eliminación de la caché local, un fallo de almacenamiento o un apagado forzado pueden causar la pérdida de datos no cargados. Antes de desconectar unidades, apagar el PC, borrar la caché, cambiar ajustes, actualizar o desinstalar, compruebe que las cargas hayan terminado.
+LegalTitle=Advertencias de uso y exención de responsabilidad
+LegalText=Este software se ofrece gratuitamente bajo la licencia MIT y no garantiza su funcionamiento ni la integridad de los datos.\n\nHaga copias de seguridad independientes de los datos importantes ante pérdidas, daños o sobrescrituras involuntarias.\n\nGuardar un archivo puede haber terminado mientras su carga (escritura de retorno) a la nube sigue pendiente.\n\nAntes de completar la carga, la corrupción o eliminación de la caché local, un fallo de almacenamiento o un apagado forzado pueden causar la pérdida de datos no cargados.\n\nAntes de desconectar unidades, apagar el PC, borrar la caché, cambiar ajustes, actualizar o desinstalar, compruebe que las cargas hayan terminado.\n\nEste software no es un producto de copia de seguridad y no garantiza la conservación ni recuperación de datos.\n\nPara pérdidas, daños en datos u otros perjuicios derivados del uso, se aplica la exención de la licencia MIT en la medida permitida por la ley.

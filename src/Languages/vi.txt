@@ -152,3 +152,8 @@ Save=Cứu
 Cancel=Hủy bỏ
 DownloadRclone=Tải xuống rclone chính thức
 DownloadWinFsp=Tải xuống WinFsp chính thức
+
+CacheNoticeTitle=Lưu ý
+CacheNoticeText=Việc lưu tệp có thể đã xong khi quá trình tải lên (ghi trả) đám mây vẫn chưa hoàn tất. Hãy sao lưu riêng dữ liệu quan trọng để phòng mất, hỏng hoặc ghi đè ngoài ý muốn. Trước khi tải lên xong, bộ nhớ đệm cục bộ bị hỏng hoặc xóa, lỗi lưu trữ hay tắt máy cưỡng bức có thể làm mất dữ liệu chưa tải lên. Trước khi ngắt ổ đĩa, tắt máy, xóa bộ nhớ đệm, đổi cài đặt, cập nhật hoặc gỡ cài đặt, hãy xác nhận tải lên đã hoàn tất.
+LegalTitle=Lưu ý sử dụng và miễn trừ trách nhiệm
+LegalText=Phần mềm được cung cấp miễn phí theo giấy phép MIT và không bảo đảm hoạt động hay tính toàn vẹn dữ liệu.\n\nHãy sao lưu riêng dữ liệu quan trọng để phòng mất, hỏng hoặc ghi đè ngoài ý muốn.\n\nViệc lưu tệp có thể đã xong khi quá trình tải lên (ghi trả) đám mây vẫn chưa hoàn tất.\n\nTrước khi tải lên xong, bộ nhớ đệm cục bộ bị hỏng hoặc xóa, lỗi lưu trữ hay tắt máy cưỡng bức có thể làm mất dữ liệu chưa tải lên.\n\nTrước khi ngắt ổ đĩa, tắt máy, xóa bộ nhớ đệm, đổi cài đặt, cập nhật hoặc gỡ cài đặt, hãy xác nhận tải lên đã hoàn tất.\n\nPhần mềm này không phải sản phẩm sao lưu và không bảo đảm lưu giữ hay khôi phục dữ liệu.\n\nĐối với mất, hỏng dữ liệu hoặc thiệt hại khác do sử dụng, điều khoản miễn trừ MIT áp dụng trong phạm vi pháp luật cho phép.

@@ -152,3 +152,8 @@ Save=Speichern
 Cancel=Stornieren
 DownloadRclone=Offizielle RClone-Downloads
 DownloadWinFsp=Offizielle WinFsp-Downloads
+
+CacheNoticeTitle=Hinweise
+CacheNoticeText=Nach dem Speichern einer Datei kann das Hochladen (Zurückschreiben) in die Cloud noch ausstehen. Sichern Sie wichtige Daten separat gegen Verlust, Beschädigung oder unbeabsichtigtes Überschreiben. Vor Abschluss des Uploads können nicht hochgeladene Daten durch Beschädigung oder Löschung des lokalen Caches, Speicherausfall oder erzwungenes Herunterfahren verloren gehen. Prüfen Sie vor dem Trennen von Laufwerken, Herunterfahren, Löschen des Caches, Ändern von Einstellungen, Aktualisieren oder Deinstallieren den Abschluss aller Uploads.
+LegalTitle=Nutzungshinweise und Haftungsausschluss
+LegalText=Diese Software wird kostenlos unter der MIT-Lizenz bereitgestellt. Funktion und Datenintegrität werden nicht garantiert.\n\nSichern Sie wichtige Daten separat gegen Verlust, Beschädigung oder unbeabsichtigtes Überschreiben.\n\nNach dem Speichern einer Datei kann das Hochladen (Zurückschreiben) in die Cloud noch ausstehen.\n\nVor Abschluss des Uploads können nicht hochgeladene Daten durch Beschädigung oder Löschung des lokalen Caches, Speicherausfall oder erzwungenes Herunterfahren verloren gehen.\n\nPrüfen Sie vor dem Trennen von Laufwerken, Herunterfahren, Löschen des Caches, Ändern von Einstellungen, Aktualisieren oder Deinstallieren den Abschluss aller Uploads.\n\nDiese Software ist kein Sicherungsprodukt und garantiert weder Erhalt noch Wiederherstellung von Daten.\n\nBei Datenverlust, Beschädigung oder sonstigen Schäden durch die Nutzung gilt der Haftungsausschluss der MIT-Lizenz im gesetzlich zulässigen Umfang.

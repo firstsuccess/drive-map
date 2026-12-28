@@ -152,3 +152,8 @@ Save=Sauvegarder
 Cancel=Annuler
 DownloadRclone=Téléchargements officiels de rclone
 DownloadWinFsp=Téléchargements officiels WinFsp
+
+CacheNoticeTitle=Attention
+CacheNoticeText=Une sauvegarde de fichier peut être terminée alors que son envoi (écriture différée) vers le cloud reste en attente. Sauvegardez séparément les données importantes contre la perte, la corruption ou l’écrasement involontaire. Avant la fin de l’envoi, la corruption ou la suppression du cache local, une panne de stockage ou un arrêt forcé peuvent entraîner la perte des données non envoyées. Avant de déconnecter un lecteur, arrêter le PC, supprimer le cache, modifier les paramètres, mettre à jour ou désinstaller, vérifiez que les envois sont terminés.
+LegalTitle=Précautions d’utilisation et responsabilité
+LegalText=Ce logiciel est fourni gratuitement sous licence MIT sans garantie de fonctionnement ni d’intégrité des données.\n\nSauvegardez séparément les données importantes contre la perte, la corruption ou l’écrasement involontaire.\n\nUne sauvegarde de fichier peut être terminée alors que son envoi (écriture différée) vers le cloud reste en attente.\n\nAvant la fin de l’envoi, la corruption ou la suppression du cache local, une panne de stockage ou un arrêt forcé peuvent entraîner la perte des données non envoyées.\n\nAvant de déconnecter un lecteur, arrêter le PC, supprimer le cache, modifier les paramètres, mettre à jour ou désinstaller, vérifiez que les envois sont terminés.\n\nCe logiciel n’est pas un produit de sauvegarde et ne garantit ni la conservation ni la récupération des données.\n\nPour toute perte, corruption ou autre dommage lié à l’utilisation, la clause de non-responsabilité MIT s’applique dans les limites de la loi.

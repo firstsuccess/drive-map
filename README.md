@@ -48,6 +48,22 @@ SharePoint／Teams は rclone の OneDrive 設定でサイト、ドキュメン�
 
 キャッシュ削除、自動更新、サービス専用ウィザード、追加12言語は本版の対象外です。rclone を手動更新するときは全ドライブのアップロードを完了してアプリを終了し、公式の SHA256 を照合してください。
 
+### 利用上の注意事項・免責事項
+
+本ソフトウェアはMITライセンスに基づき無償で提供され、動作およびデータの完全性を保証するものではありません。
+
+ファイルの消失、破損、意図しない上書き等に備え、重要なデータは別途バックアップしてください。
+
+本ソフトウェアでは、ファイルの保存操作が完了していても、クラウドへのアップロード（書き戻し）が完了していない場合があります。
+
+アップロード完了前に、ローカルキャッシュの破損・削除、ストレージの故障、PCの強制終了等が発生した場合、未アップロードのデータが失われる可能性があります。
+
+ドライブの切断、PCのシャットダウン、キャッシュの削除、設定変更、ソフトウェアの更新およびアンインストールを行う際は、事前にアップロードが完了していることを確認してください。
+
+本ソフトウェアはバックアップ製品ではなく、データの保全および復旧を保証するものではありません。
+
+本ソフトウェアの利用に伴うデータの消失・破損その他の損害については、適用法令で認められる範囲において、MITライセンスに定める免責条項が適用されます。
+
 ## English
 
 Monja Drive Mapper maps a remote folder to a drive letter from D: through Z: on Windows 11 x64 using rclone and WinFsp. The app is free and MIT-licensed. It adds no drive-count limit.
@@ -63,6 +79,24 @@ The VFS cache defaults to full mode, 10 GiB, 30 days’ retention, a 4-minute li
 Close open files before disconnecting. If uploads are pending or their status cannot be read, the app offers to wait, disconnect while keeping the cache, or cancel. A blank queue confirms only that rclone reports no queued uploads. Cache directories are keyed by drive registration and survive drive-letter changes, disconnects, updates and uninstall. After first use, the target, cache location and cache mode are fixed for that registration. Authentication is held in rclone’s encrypted config under `%LocalAppData%\MonjaDriveMapper`. Its password is protected with current-user DPAPI.
 
 The default log is `log\log.txt` in the application directory, with 30-day retention, a total size limit of 100 MiB and INFO level. Logs fall back to LocalAppData if needed. rclone messages are stored as event categories to avoid capturing credentials. Cache deletion, automatic updates, provider-specific wizards and languages beyond Japanese, English and Simplified Chinese are outside this release.
+
+### Usage warnings and disclaimer
+
+This software is provided free under the MIT License and does not guarantee operation or data integrity.
+
+Back up important data separately against loss, corruption or unintended overwriting.
+
+A file save may be complete while its upload (write-back) to the cloud is still pending.
+
+Before upload completes, corruption or deletion of the local cache, storage failure or forced PC shutdown may cause loss of unuploaded data.
+
+Before disconnecting drives, shutting down the PC, deleting cache, changing settings, updating or uninstalling the software, verify that uploads have completed.
+
+This software is not a backup product and does not guarantee data preservation or recovery.
+
+For data loss, corruption or other damage arising from use of this software, the disclaimer in the MIT License applies to the extent permitted by applicable law.
+
+
 
 ## ビルド / Build
 

@@ -152,3 +152,8 @@ Save=Salvar
 Cancel=Cancelar
 DownloadRclone=Downloads oficiais do rclone
 DownloadWinFsp=Downloads oficiais do WinFsp
+
+CacheNoticeTitle=Atenção
+CacheNoticeText=O salvamento de um arquivo pode terminar enquanto o envio (gravação de retorno) à nuvem ainda está pendente. Faça backup separado de dados importantes contra perda, corrupção ou sobrescrita acidental. Antes do fim do envio, corrupção ou exclusão do cache local, falha de armazenamento ou desligamento forçado podem causar perda de dados não enviados. Antes de desconectar unidades, desligar o PC, excluir o cache, alterar configurações, atualizar ou desinstalar, confirme que os envios terminaram.
+LegalTitle=Avisos de uso e isenção de responsabilidade
+LegalText=Este software é fornecido gratuitamente sob a licença MIT e não garante o funcionamento nem a integridade dos dados.\n\nFaça backup separado de dados importantes contra perda, corrupção ou sobrescrita acidental.\n\nO salvamento de um arquivo pode terminar enquanto o envio (gravação de retorno) à nuvem ainda está pendente.\n\nAntes do fim do envio, corrupção ou exclusão do cache local, falha de armazenamento ou desligamento forçado podem causar perda de dados não enviados.\n\nAntes de desconectar unidades, desligar o PC, excluir o cache, alterar configurações, atualizar ou desinstalar, confirme que os envios terminaram.\n\nEste software não é um produto de backup e não garante a preservação nem a recuperação de dados.\n\nPara perda, corrupção ou outros danos decorrentes do uso, aplica-se a isenção da licença MIT nos limites permitidos pela lei.

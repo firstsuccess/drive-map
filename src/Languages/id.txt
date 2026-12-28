@@ -152,3 +152,8 @@ Save=Menyimpan
 Cancel=Membatalkan
 DownloadRclone=Unduhan rclone resmi
 DownloadWinFsp=Unduhan resmi WinFsp
+
+CacheNoticeTitle=Perhatian
+CacheNoticeText=Penyimpanan berkas dapat selesai saat unggahan (penulisan kembali) ke cloud belum selesai. Cadangkan data penting secara terpisah untuk menghadapi kehilangan, kerusakan, atau penimpaan tidak disengaja. Sebelum unggahan selesai, kerusakan atau penghapusan cache lokal, kegagalan penyimpanan, atau pematian paksa PC dapat menghilangkan data yang belum diunggah. Sebelum memutus drive, mematikan PC, menghapus cache, mengubah pengaturan, memperbarui atau menghapus instalasi, pastikan unggahan selesai.
+LegalTitle=Peringatan penggunaan dan penafian
+LegalText=Perangkat lunak ini disediakan gratis dengan lisensi MIT tanpa jaminan operasi atau integritas data.\n\nCadangkan data penting secara terpisah untuk menghadapi kehilangan, kerusakan, atau penimpaan tidak disengaja.\n\nPenyimpanan berkas dapat selesai saat unggahan (penulisan kembali) ke cloud belum selesai.\n\nSebelum unggahan selesai, kerusakan atau penghapusan cache lokal, kegagalan penyimpanan, atau pematian paksa PC dapat menghilangkan data yang belum diunggah.\n\nSebelum memutus drive, mematikan PC, menghapus cache, mengubah pengaturan, memperbarui atau menghapus instalasi, pastikan unggahan selesai.\n\nPerangkat lunak ini bukan produk pencadangan dan tidak menjamin pelestarian atau pemulihan data.\n\nUntuk kehilangan, kerusakan data atau dampak lain akibat penggunaan, penafian lisensi MIT berlaku sejauh diizinkan hukum.

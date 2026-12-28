@@ -168,7 +168,13 @@ internal sealed class MainWindow : Window
         AddTab("Transfers", transfers);
         caches = Grid(("Label", "Name"), ("CacheDirectory", "Path"), ("CacheBytes", "Bytes"), ("MaxSize", "Limit"),
             ("Queued", "Queued"), ("Uploading", "Uploading"), ("Errors", "Errors"), ("DiskSpace", "Space"));
-        AddTab("Cache", WithToolbar(caches, Button("OpenFolder", OpenCache)));
+        var cachePanel = WithToolbar(caches, Button("OpenFolder", OpenCache));
+        var cacheNotice = new TextBlock { Text = T("CacheNoticeTitle") + "\n" + T("CacheNoticeText"),
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 8, 12, 10),
+            Foreground = Brushes.DarkGoldenrod };
+        DockPanel.SetDock(cacheNotice, Dock.Bottom);
+        cachePanel.Children.Insert(0, cacheNotice);
+        AddTab("Cache", cachePanel);
         AddTab("Logs", LogPanel());
         AddTab("Settings", SettingsPanel());
         AddTab("About", AboutPanel());
@@ -748,7 +754,7 @@ internal sealed class MainWindow : Window
     private UIElement AboutPanel()
     {
         var panel = new StackPanel { Margin = new Thickness(20) };
-        panel.Children.Add(new TextBlock { Text = Title + " 1.3.3", FontSize = 24 });
+        panel.Children.Add(new TextBlock { Text = Title + " " + typeof(MainWindow).Assembly.GetName().Version, FontSize = 24 });
         panel.Children.Add(new TextBlock { Text = "Monja Drive Mapper - First Success G.K.", Margin = new Thickness(0, 8, 0, 0) });
         panel.Children.Add(new TextBlock { Text = "Monja Drive Mapper ソースレポジトリ", Margin = new Thickness(0, 8, 0, 0) });
         panel.Children.Add(new TextBlock
@@ -767,7 +773,11 @@ internal sealed class MainWindow : Window
         panel.Children.Add(new TextBlock { Text = "MIT", Margin = new Thickness(0, 10, 0, 10) });
         panel.Children.Add(Button("DownloadRclone", () => { Open("https://rclone.org/downloads/"); return Task.CompletedTask; }));
         panel.Children.Add(Button("DownloadWinFsp", () => { Open("https://winfsp.dev/rel/"); return Task.CompletedTask; }));
-        return panel;
+        panel.Children.Add(new TextBlock { Text = T("LegalTitle"), FontSize = 18,
+            Margin = new Thickness(0, 16, 0, 8), TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = T("LegalText").Replace("\\n", "\n"), TextWrapping = TextWrapping.Wrap });
+        return new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     }
 
     private static void Open(string path) => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();

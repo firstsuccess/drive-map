@@ -152,3 +152,8 @@ Save=Jimat
 Cancel=Batal
 DownloadRclone=Muat turun rclone rasmi
 DownloadWinFsp=Muat turun rasmi WinFsp
+
+CacheNoticeTitle=Perhatian
+CacheNoticeText=Penyimpanan fail mungkin selesai sementara muat naik (penulisan semula) ke awan belum selesai. Sandarkan data penting secara berasingan untuk menghadapi kehilangan, kerosakan atau penulisan ganti tidak sengaja. Sebelum muat naik selesai, kerosakan atau pemadaman cache setempat, kegagalan storan atau penutupan paksa PC boleh menyebabkan kehilangan data yang belum dimuat naik. Sebelum memutuskan pemacu, mematikan PC, memadam cache, mengubah tetapan, mengemas kini atau menyahpasang, pastikan muat naik selesai.
+LegalTitle=Amaran penggunaan dan penafian
+LegalText=Perisian ini disediakan percuma di bawah lesen MIT tanpa jaminan operasi atau integriti data.\n\nSandarkan data penting secara berasingan untuk menghadapi kehilangan, kerosakan atau penulisan ganti tidak sengaja.\n\nPenyimpanan fail mungkin selesai sementara muat naik (penulisan semula) ke awan belum selesai.\n\nSebelum muat naik selesai, kerosakan atau pemadaman cache setempat, kegagalan storan atau penutupan paksa PC boleh menyebabkan kehilangan data yang belum dimuat naik.\n\nSebelum memutuskan pemacu, mematikan PC, memadam cache, mengubah tetapan, mengemas kini atau menyahpasang, pastikan muat naik selesai.\n\nPerisian ini bukan produk sandaran dan tidak menjamin pemeliharaan atau pemulihan data.\n\nBagi kehilangan, kerosakan data atau kerosakan lain akibat penggunaan, penafian lesen MIT terpakai setakat yang dibenarkan undang-undang.
